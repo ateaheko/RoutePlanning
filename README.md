@@ -211,7 +211,43 @@ overpass:
     - ./osm-data/your-region.osm.bz2:/data/planet.osm.bz2:ro
 ```
 
-### 5. Start Services
+### 5. Setup brouter-web (Interactive Map)
+
+brouter-web provides an interactive map interface for visualizing and editing routes.
+
+#### Clone brouter-web
+
+```bash
+# Clone the official brouter-web repository
+git clone https://github.com/nrenner/brouter-web.git
+
+# The docker-compose.yml is already configured to build it
+```
+
+#### Configure brouter-web
+
+The repository includes pre-configured files, but you can customize them:
+
+**config.js** - Points to your local BRouter instance:
+```javascript
+BR.conf.host = 'http://localhost:17777';
+BR.conf.profilesUrl = 'http://localhost:17777/profiles2/';
+BR.conf.initialMapLocation = [55.5, 24.5];  // Baltic region
+BR.conf.initialMapZoom = 7;
+```
+
+**keys.js** - Optional API keys for additional map layers:
+```javascript
+BR.keys = {
+    // Add your API keys here if you want additional map layers
+    // thunderforest: 'your-key',
+    // bing: 'your-key',
+};
+```
+
+The Dockerfile builds brouter-web and serves it via nginx on port 8080.
+
+### 6. Start Services
 
 ```bash
 # Start all services (first run takes 5-15 min for Overpass import)
@@ -230,7 +266,7 @@ Database created. Now updating it.
 Generating areas...
 ```
 
-### 6. (Optional) Setup Ollama for Local LLM
+### 7. (Optional) Setup Ollama for Local LLM
 
 For fully offline operation, install Ollama:
 
@@ -269,9 +305,12 @@ curl "http://localhost:17777/brouter?lonlats=25.2797,54.6872|24.1052,56.9494&pro
 # Test Overpass
 curl -X POST "http://localhost:12345/api/interpreter" \
   -d 'data=[out:json];node["tourism"="camp_site"](54.5,25.0,54.8,25.5);out body 3;'
+
+# Test brouter-web
+open http://localhost:8080  # or visit in browser
 ```
 
-### 6. Run the Planner
+### 8. Run the Planner
 
 ```bash
 # Activate virtual environment
